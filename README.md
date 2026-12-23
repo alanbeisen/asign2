@@ -1,3 +1,4 @@
+
 # Assignment 2: Web Application Architecture with Express
 
 ## Personal Portfolio Management System
@@ -7,159 +8,339 @@
 
 ## 1. Objective
 
-Build a small REST API that manages portfolio profiles. The project uses Node.js, Express, JavaScript and CommonJS. It has no frontend or database.
+The objective of this project is to create a REST API for managing personal portfolio profiles using Node.js and Express.js.
 
-## 2. Install and start
+The application supports CRUD operations: creating, reading, updating and deleting profiles. It uses a JavaScript array to store data without a database or frontend.
 
-Use Node.js 18 or newer and npm. Open a terminal in the `portfolio-management` folder:
+## 2. Technologies
+
+- Node.js
+- Express.js
+- JavaScript
+- CommonJS
+- Postman
+- Git and GitHub
+
+## 3. Installation and running
+
+Install the dependencies:
 
 ```bash
 npm install
+```
+
+Start the server:
+
+```bash
 npm start
 ```
 
-The API starts at `http://localhost:3000`. Open `http://localhost:3000/api/profiles` or call it in Postman to see two fictional profiles. Stop the server with Ctrl+C. Use `npm ci` instead of `npm install` if you want the exact dependency versions in the lock file.
+The server runs at:
 
-## 3. Project structure
+```text
+http://localhost:3000
+```
+
+To stop the server, press Ctrl+C.
+
+## 4. Project structure
 
 ```text
 portfolio-management/
-├── app.js
-├── models/profileModel.js
-├── controllers/profileController.js
-├── routes/profileRoutes.js
-├── middleware/validateProfile.js
-├── postman/Portfolio.postman_collection.json
+├── controllers/
+│   └── profileController.js
+├── middleware/
+│   └── validateProfile.js
+├── models/
+│   └── profileModel.js
+├── routes/
+│   └── profileRoutes.js
 ├── screenshots/
 ├── .gitignore
+├── app.js
 ├── package.json
 ├── package-lock.json
 └── README.md
 ```
 
-## 4. Implementation steps
+The project uses MVC architecture to separate routing, request handling and data management.
 
-1. **Set up the project.** Run `npm init -y`, install Express with `npm install express`, and define `npm start`.
-2. **Set up the server.** `app.js` uses `express.json()`, mounts the profile router, and starts port 3000.
-3. **Create the model.** `profileModel.js` stores two fictional profiles in an array. It adds, finds, updates and removes profiles. Each profile field is assigned directly. New IDs start at 3 and increase by one. PUT changes only the four editable fields, and DELETE does not reset the counter.
-4. **Create the controller and router.** The controller reads request data, checks IDs and calls the model. Express catches errors thrown by these synchronous functions, so repeated try/catch blocks are not needed. The router maps HTTP methods and paths to controller functions. The API returns JSON, so no view templates are needed.
-5. **Add validation.** POST and PUT require four non-empty strings. The middleware trims whitespace, checks the email format and only keeps the four accepted fields. A client-supplied `id` or another extra field is ignored.
-6. **Add error handling.** An unmatched route returns JSON with 404. The last middleware handles malformed JSON and other unexpected errors without showing stack traces.
-7. **Run the tests.** Use the Postman collection for HTTP status and JSON checks. The results and screenshot instructions are below.
+| File | Description |
+|---|---|
+| app.js | Configures and starts the server |
+| profileModel.js | Stores and manages profiles |
+| profileController.js | Handles requests and responses |
+| profileRoutes.js | Defines API endpoints |
+| validateProfile.js | Validates profile data |
 
-Request flow: **Express JSON parser → router → validation for POST/PUT → controller → model → JSON response**.
+The application returns JSON responses instead of HTML views.
 
-## 5. Endpoints
+## 5. Implementation steps
 
-| Method | Path | Result |
-|---|---|---|
-| GET | `/api/profiles` | 200, an array of profiles |
-| GET | `/api/profiles/:id` | 200, one profile |
-| POST | `/api/profiles` | 201, the created profile and a Location header |
-| PUT | `/api/profiles/:id` | 200, the updated profile; send all four fields |
-| DELETE | `/api/profiles/:id` | 200, a message and the deleted ID |
+### Step 1. Project setup
 
-An ID in the URL must be a positive integer written as decimal digits without leading zeroes (for example, 1 or 12). In the JSON, `title` means professional title.
+The project was initialized using:
 
-### Example POST body
+```bash
+npm init -y
+npm install express
+```
 
-Set `Content-Type: application/json`. Do not send an ID.
+The npm start command was added to package.json.
+
+### Step 2. Server setup
+
+The Express application was created in app.js.
+
+The server uses express.json() to process JSON request bodies and listens on port 3000.
+
+### Step 3. Model
+
+The model stores profiles in a JavaScript array.
+
+It contains functions for:
+
+- Getting all profiles
+- Finding a profile by ID
+- Creating a profile
+- Updating a profile
+- Deleting a profile
+
+New profiles receive unique numeric IDs. Updating a profile does not change its ID. Deleted IDs are not reused during the same server session.
+
+### Step 4. Controller
+
+The controller receives HTTP requests, checks profile IDs, calls model functions and returns JSON responses.
+
+### Step 5. Routes
+
+The routes are created using express.Router().
+
+Each route connects an HTTP method and URL to the corresponding controller function.
+
+### Step 6. Validation middleware
+
+The validation middleware checks the following required fields:
+
+- name
+- email
+- title
+- biography
+
+All fields must be non-empty strings. The middleware also checks the email format and removes unnecessary whitespace.
+
+Invalid requests return status 400. Valid requests continue to the controller using next().
+
+### Step 7. Error handling
+
+The application handles invalid requests, missing profiles, unknown routes and unexpected server errors.
+
+Centralized error-handling middleware is located in app.js.
+
+### Request flow
+
+```text
+Client (Postman)
+       |
+     app.js
+       |
+     Router
+       |
+   Middleware (POST and PUT)
+       |
+   Controller
+       |
+     Model
+       |
+   JSON Response
+```
+
+## 6. API endpoints
+
+| Method | Endpoint | Description | Status |
+|---|---|---|---|
+| GET | /api/profiles | Get all profiles | 200 |
+| GET | /api/profiles/:id | Get a profile by ID | 200 |
+| POST | /api/profiles | Create a profile | 201 |
+| PUT | /api/profiles/:id | Update a profile | 200 |
+| DELETE | /api/profiles/:id | Delete a profile | 200 |
+
+### POST request example
+
+URL:
+
+```text
+http://localhost:3000/api/profiles
+```
+
+Body:
 
 ```json
 {
   "name": "Alan Beisen",
   "email": "alan@example.com",
   "title": "Software Engineering Student",
-  "biography": "I am interested in web development and programming."
+  "biography": "I study web development."
 }
 ```
 
-### Example PUT body
+The server creates a new profile and assigns a unique ID.
 
-Send to `/api/profiles/3` only if 3 is the ID returned by POST. PUT replaces the four editable fields, not the ID.
+### PUT request example
+
+URL:
+
+```text
+http://localhost:3000/api/profiles/3
+```
+
+Body:
 
 ```json
 {
   "name": "Alan Beisen",
   "email": "alan@example.com",
-  "title": "Junior Web Developer",
-  "biography": "I am learning to build REST APIs."
+  "title": "Web Developer",
+  "biography": "I develop web applications."
 }
 ```
 
+The profile information is updated, but the ID remains unchanged.
+
 ### Error responses
 
-| Status | When it is returned |
+| Status code | Description |
 |---|---|
-| 400 Bad Request | Missing, empty or mistyped fields, invalid email or ID, or malformed JSON |
-| 404 Not Found | Profile does not exist or URL does not match a route |
+| 200 OK | Successful request |
+| 201 Created | Profile successfully created |
+| 400 Bad Request | Invalid input or malformed JSON |
+| 404 Not Found | Profile or route does not exist |
 | 500 Internal Server Error | Unexpected server error |
 
+Example error response:
+
 ```json
-{"error":"Profile not found"}
+{
+  "error": "Profile not found"
+}
 ```
 
-## 6. Run the Postman collection
+## 7. Postman testing
 
-1. Leave `npm start` running.
-2. In the Postman desktop app, select **Import** and choose `postman/Portfolio.postman_collection.json`.
-3. Check the collection variable `baseUrl`: it should be `http://localhost:3000`.
-4. Open **Run collection** and run the 14 requests in the default order. `POST valid profile` saves `createdProfileId`, which the existing-profile PUT and DELETE requests use. For manual screenshots, send those requests in that order. If PUT is sent after DELETE, send POST again first.
-5. For a command-line run, use `npx --yes newman run postman/Portfolio.postman_collection.json`. Newman is not an application dependency. See [Postman's Newman documentation](https://learning.postman.com/docs/collections/using-newman-cli/installing-running-newman).
+The API was manually tested using Postman.
 
-## 7. Actual test results
+For POST and PUT requests, Body was set to raw JSON with Content-Type: application/json.
 
-- After simplifying the code, `npm start` ran on port 3000 with Node.js 24.24.0 and Express 5.3.0.
-- 48 real HTTP checks passed, including all 14 requests and expected responses from the existing Postman collection. The other checks covered invalid IDs, missing and invalid data, whitespace-only fields, allowed fields, preservation of IDs, no ID reuse and generic 500 handling.
-- The 500 check used a temporary model stub outside the final application. There is no test-only route in the app.
-- The original implementation passed all 14 Newman requests and 28 assertions. The simplified version was verified with direct HTTP requests; the Postman GUI was unavailable. Capture real Postman screenshots on your computer as described below.
+The following requests were tested:
 
-## 8. Screenshot checklist
+| Test | Expected status | Result |
+|---|---|---|
+| Get all profiles | 200 | Passed |
+| Get profile by ID | 200 | Passed |
+| Create profile | 201 | Passed |
+| Update profile | 200 | Passed |
+| Delete profile | 200 | Passed |
+| Missing required field | 400 | Passed |
+| Profile not found | 404 | Passed |
+| Unknown route | 404 | Passed |
+| Malformed JSON | 400 | Passed |
 
-Save real images in `screenshots/`. For API requests, show the method, URL, response status and JSON body. For POST and PUT, include the request JSON if it fits. After saving a file, add its image below the matching title with syntax like `![Project setup](screenshots/01-project-setup.png)`.
+All five CRUD operations returned the expected response bodies. Validation and error handling also returned the expected error messages.
+
+Some screenshots show the response body without the full HTTP status because of image cropping.
+
+The 500 error handler is implemented but was not manually tested in Postman.
+
+## 8. Screenshots
 
 ### 01. Project setup
-**Pending:** `01-project-setup.png`. Capture the terminal showing the npm setup commands. If the project is already generated, capture `node -v`, `npm -v`, and `npm install` in the project folder.
+
+Installing project dependencies using npm install.
+
+![Project setup](screenshots/01-project-setup.png)
 
 ### 02. Project structure
-**Pending:** `02-project-structure.png`. Capture your editor’s file explorer with the four source folders expanded; collapse `node_modules`.
+
+The project structure with separate models, controllers, routes and middleware.
+
+![Project structure](screenshots/02-project-structure.png)
 
 ### 03. Server running
-**Pending:** `03-server-running.png`. Capture `npm start` and the listening message for port 3000.
+
+The Express server running on port 3000.
+
+![Server running](screenshots/03-server-running.png)
 
 ### 04. Get all profiles
-**Pending:** `04-get-all-profiles.png`. Send **GET all profiles**; expect 200 and the profile array.
+
+GET /api/profiles returns all existing profiles.
+
+![Get all profiles](screenshots/04-get-all-profiles.png)
 
 ### 05. Get profile by ID
-**Pending:** `05-get-profile-by-id.png`. Send **GET existing profile**; expect 200 and profile 1.
+
+GET /api/profiles/1 returns the profile with ID 1.
+
+![Get profile by ID](screenshots/05-get-profile-by-id.png)
 
 ### 06. Create profile
-**Pending:** `06-create-profile.png`. Send **POST valid profile**; expect 201 and a new ID.
+
+POST /api/profiles creates a new profile with ID 3.
+
+![Create profile](screenshots/06-create-profile.png)
 
 ### 07. Update profile
-**Pending:** `07-update-profile.png`. Send **PUT existing profile** after POST and before DELETE; expect 200, the same ID and the updated title.
+
+PUT /api/profiles/3 updates the professional title and biography while keeping the same ID.
+
+![Update profile](screenshots/07-update-profile.png)
 
 ### 08. Delete profile
-**Pending:** `08-delete-profile.png`. Send **DELETE existing profile** after PUT; expect 200 and the deleted ID.
+
+DELETE /api/profiles/3 removes the profile and returns a confirmation message.
+
+![Delete profile](screenshots/08-delete-profile.png)
 
 ### 09. Invalid request
-**Pending:** `09-invalid-request.png`. Send **POST missing biography**; expect 400.
+
+A POST request without the biography field returns 400 Bad Request.
+
+![Invalid request](screenshots/09-invalid-request.png)
 
 ### 10. Profile not found
-**Pending:** `10-profile-not-found.png`. Send **GET missing profile**; expect 404 and `Profile not found`.
+
+GET /api/profiles/999 returns a Profile not found error.
+
+![Profile not found](screenshots/10-profile-not-found.png)
 
 ### 11. Unknown route
-**Pending:** `11-unknown-route.png`. Send **GET unknown route**; expect 404 and `Route not found`.
+
+GET /api/students returns 404 Not Found because the route does not exist.
+
+![Unknown route](screenshots/11-unknown-route.png)
 
 ### 12. Malformed JSON
-**Pending:** `12-malformed-json.png`. Send **POST malformed JSON**; expect 400 and `Malformed JSON`.
 
-## 9. Storage limitations and scope
+A request with incorrect JSON syntax returns 400 Bad Request.
 
-Data and the ID counter are stored in memory. Changes are lost when the server restarts, and the two seed profiles return. The grading table mentions skills, but the main requirements only define profile endpoints. No separate skills routes are implemented.
+![Malformed JSON](screenshots/12-malformed-json.png)
 
-## 10. Conclusion and AI assistance
+## 9. Limitations
 
-This project separates HTTP routing, validation, request handling and data storage. The two most important checks are that failed validation stops the request before editing data and that an update does not change the ID.
+The application stores data in a JavaScript array instead of a database.
 
-ChatGPT assisted with interpreting the assignment, generating and simplifying the implementation, writing documentation and running automated checks. The student should run the tests in Postman, add real screenshots, update the reflection with their own observations, and follow the course's disclosure rules before submission.
+All changes are lost when the server restarts. The original example profiles are restored.
+
+The application manages personal profiles only. Separate skills endpoints are not implemented because they are not defined in the main endpoint requirements.
+
+## 10. Conclusion
+
+The Personal Portfolio Management System demonstrates how to build a REST API using Node.js and Express.js.
+
+The project includes CRUD operations, MVC architecture, modular routing, validation middleware and centralized error handling.
+
+The API was tested using Postman, and the screenshots demonstrate the main functionality.
+
+## 11. AI assistance
+
+ChatGPT and Codex assisted with understanding the assignment, generating and simplifying the code, and preparing documentation. The application was manually tested in Postman by the student.
